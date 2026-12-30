@@ -13,6 +13,10 @@ import AnimatedPool from './animatedPool';
 import ExportToExcel from './exportToExcel'
 import { warmUpCoolDownCalculations } from './utilities'
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? 'https://swimworkouts.onrender.com' : '');
+
 function App() {
   const [activeTab, setActiveTab] = useState('generate')
   const [workoutType, setWorkoutType] = useState("distance");
@@ -25,7 +29,7 @@ function App() {
 
   const addItem = async () => {
     try {
-      const res = await fetch('/api/addWorkout', {
+      const res = await fetch(`${API_URL}/api/addWorkout`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ workoutType, yardage, interval, workoutDetails })
