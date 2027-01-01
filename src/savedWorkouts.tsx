@@ -14,11 +14,12 @@ const SavedWorkout = () => {
   useEffect(() => {
     const fetchSwims = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/workouts');
+        const response = await fetch('/api/workouts');
         const data = await response.json();
 
         setSavedWorkouts(data);
       } catch (err) {
+        console.error('Failed to fetch saved swims:', err);
       } finally {
         setLoading(true);
       }
@@ -27,7 +28,18 @@ const SavedWorkout = () => {
     fetchSwims();
   }, []);
 
-  return (loading && savedWorkouts.length !== 0 &&
+  const swims = savedWorkouts?.savedSwims || [];
+  const activeSwim = swims[currentSavedSwim];
+
+  if (!loading) {
+    return <Typography sx={{ padding: '20px', textAlign: 'center' }}>Loading saved workouts...</Typography>;
+  }
+
+  if (swims.length === 0) {
+    return <Typography sx={{ padding: '20px', textAlign: 'center' }}>No saved workouts yet.</Typography>;
+  }
+
+  return (
     <Box sx={{
       '& .MuiOutlinedInput-root': {
         marginBottom: '10px'
@@ -51,32 +63,29 @@ const SavedWorkout = () => {
             }}>
               <Box sx={{ height: '490px' }}>
                 {
-                  savedWorkouts?.savedSwims[currentSavedSwim]?.type === 'distance' ? (
+                  activeSwim?.type === 'distance' ? (
                     <DistanceWorkout
-                      interval={savedWorkouts?.savedSwims[currentSavedSwim].interval}
-                      workoutDetails={savedWorkouts?.savedSwims[currentSavedSwim]}
+                      interval={activeSwim.interval}
+                      workoutDetails={activeSwim}
                       savedSwim={true}
                     />)
                     :
-                    savedWorkouts?.savedSwims[currentSavedSwim].type === 'easy' ? (
+                    activeSwim?.type === 'easy' ? (
                       <EasyWorkout
-                        workoutDetails={savedWorkouts?.savedSwims[currentSavedSwim]}
+                        workoutDetails={activeSwim}
                         savedSwim={true}
-
                       />) :
-                      savedWorkouts?.savedSwims[currentSavedSwim].type === 'sprint' ?
+                      activeSwim?.type === 'sprint' ?
                         (<SprintWorkout
-                          interval={savedWorkouts?.savedSwims[currentSavedSwim].interval}
-                          workoutDetails={savedWorkouts?.savedSwims[currentSavedSwim]}
+                          interval={activeSwim.interval}
+                          workoutDetails={activeSwim}
                           savedSwim={true}
-
-                        />) : savedWorkouts?.savedSwims[currentSavedSwim].type === 'threshold'
+                        />) : activeSwim?.type === 'threshold'
                         && (<ThresholdWorkout
-                          yardage={savedWorkouts?.savedSwims[currentSavedSwim].yardage}
-                          interval={savedWorkouts?.savedSwims[currentSavedSwim].interval}
-                          workoutDetails={savedWorkouts?.savedSwims[currentSavedSwim]}
+                          yardage={activeSwim.yardage}
+                          interval={activeSwim.interval}
+                          workoutDetails={activeSwim}
                           savedSwim={true}
-
                         />)}
               </Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -89,7 +98,7 @@ const SavedWorkout = () => {
                   }}
                   onClick={() => setCurrentSavedSwim(
                     currentSavedSwim !== 0 ?
-                      currentSavedSwim - 1 : savedWorkouts?.savedSwims.length - 1
+                      currentSavedSwim - 1 : swims.length - 1
                   )}>
                   Past</Button>
                 <Box><Typography>Saved Workout #{currentSavedSwim + 1}</Typography></Box>
@@ -101,7 +110,7 @@ const SavedWorkout = () => {
                     fontSize: '12px'
                   }}
                   onClick={() => setCurrentSavedSwim(
-                    savedWorkouts?.savedSwims.length - 1 !== currentSavedSwim ?
+                    swims.length - 1 !== currentSavedSwim ?
                       currentSavedSwim + 1 : 0
                   )}>
                   Next</Button>
