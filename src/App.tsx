@@ -13,10 +13,6 @@ import AnimatedPool from './animatedPool';
 import ExportToExcel from './exportToExcel'
 import { warmUpCoolDownCalculations } from './utilities'
 
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.PROD ? 'https://swimworkouts.onrender.com' : '');
-
 function App() {
   const [activeTab, setActiveTab] = useState('generate')
   const [workoutType, setWorkoutType] = useState("distance");
@@ -29,7 +25,7 @@ function App() {
 
   const addItem = async () => {
     try {
-      const res = await fetch(`${API_URL}/api/addWorkout`, {
+      const res = await fetch('/api/addWorkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ workoutType, yardage, interval, workoutDetails })
@@ -75,7 +71,6 @@ function App() {
 
   const generate = () => {
     // Re-generate with all the same info
-
     setGenerateText('Re-Generate')
     setRegenerate(!regenerate)
     setShowWorkout(true)
@@ -143,8 +138,7 @@ function App() {
                 paddingLeft: '10px',
                 paddingRight: '10px'
               }}>
-                <Typography>Swim Workout Generator
-                </Typography>
+                <Typography>Swim Workout Generator</Typography>
                 <Button variant="outlined"
                   sx={{
                     backgroundColor: 'white',
@@ -184,7 +178,6 @@ function App() {
                     sx={{
                       color: '#7d34eb',
                       width: '100%'
-
                     }}
                     onClick={() => decreaseYardage()}>-</Button>
                   <Box sx={{
@@ -210,7 +203,6 @@ function App() {
                     sx={{
                       color: '#7d34eb',
                       width: '100%'
-
                     }}
                     onClick={() => increaseYardage()}>+</Button>
                 </Box>
@@ -221,7 +213,6 @@ function App() {
                       sx={{
                         color: '#7d34eb',
                         width: '100%'
-
                       }}
                       onClick={() => decreaseInterval()}>-</Button>
                     <Box sx={{
@@ -246,7 +237,6 @@ function App() {
                       sx={{
                         color: '#7d34eb',
                         width: '100%'
-
                       }}
                       onClick={() => increaseInterval()}>+</Button>
                   </Box>
@@ -262,11 +252,9 @@ function App() {
                 sx={{
                   color: '#7d34eb',
                   width: '100%'
-
                 }}
                 onClick={() => generate()}>{generateText}</Button>
             </Box>
-
             <Box sx={{
               marginLeft: '40px',
               marginRight: '40px',
@@ -296,7 +284,6 @@ function App() {
                           interval={interval}
                           workoutDetails={workoutDetails}
                         />)
-
                 }
               </div>
             </Box>
@@ -341,8 +328,7 @@ function App() {
                 paddingLeft: '10px',
                 paddingRight: '10px'
               }}>
-                <Typography>Swim Workout Generator
-                </Typography>
+                <Typography>Swim Workout Generator</Typography>
                 <Button variant="outlined"
                   sx={{
                     backgroundColor: 'white',
@@ -359,11 +345,10 @@ function App() {
           </Box>
         </Box>)}
 
-
       <Box sx={{ marginTop: '20px' }}>
         <AnimatedPool />
       </Box>
-    </Box >
+    </Box>
   );
 }
 
