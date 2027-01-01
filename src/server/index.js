@@ -6,7 +6,7 @@ import { fileURLToPath } from "url";
 
 const { Pool } = pg;
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = Number(process.env.PORT) || 3001;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -163,11 +163,12 @@ app.post("/api/addWorkout", async (req, res) => {
 // 3. Serve React static files from dist
 app.use(express.static(distPath));
 
-// 4. Catch-all route to serve index.html for React frontend routes
-// 3. Serve React static files from dist
-app.use(express.static(distPath));
-
 // 4. Catch-all route to serve index.html for React frontend routes (Express 5 syntax)
 app.get("/{*splat}", (req, res) => {
   res.sendFile(path.join(distPath, "index.html"));
+});
+
+// 5. Start listening on the port Render expects
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
 });
