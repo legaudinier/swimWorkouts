@@ -15,8 +15,10 @@ const SavedWorkout = () => {
     const fetchSwims = async () => {
       try {
         const response = await fetch('/api/workouts');
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+        }
         const data = await response.json();
-
         setSavedWorkouts(data);
       } catch (err) {
         console.error('Failed to fetch saved swims:', err);
