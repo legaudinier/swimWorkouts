@@ -15,6 +15,30 @@ const pool = new Pool({
     : false,
 });
 
+// 2. Ensure the workouts table exists on startup
+const initDb = async () => {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS workouts (
+        id SERIAL PRIMARY KEY,
+        type VARCHAR(50),
+        yardage INTEGER,
+        interval INTEGER,
+        warm_up JSONB,
+        cool_down JSONB,
+        main_set_details JSONB,
+        workout_details JSONB,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    console.log("Workouts table ready");
+  } catch (err) {
+    console.error("Error initializing database:", err);
+  }
+};
+
+initDb();
+
 app.use(
   cors({
     origin: process.env.FRONTEND_URL || "*",
@@ -114,8 +138,8 @@ app.post("/api/addWorkout", async (req, res) => {
       workoutType,
       yardage || null,
       interval || null,
-      workoutDetails.warmUp || null,
-      workoutDetails.coolDown || null,
+      workoutDetails.warmUp ? JSON.stringify(workoutDetails.warmUp) : null,
+      workoutDetails.coolDown ? JSON.stringify(workoutDetails.coolDown) : null,
       JSON.stringify(mainSetPayload),
       JSON.stringify(workoutDetails),
     ];
