@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { Box, Chip, Divider, Stack, Typography } from '@mui/material';
 import {
   distanceWorkoutDetails,
-  DistanceWorkoutResult,
-} from '../utilities';
+  type DistanceWorkoutResult,
+} from '../workouts/distanceWorkoutDetails';
 
 export interface DistanceWorkoutProps {
   interval: number;
