@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Box, Chip, Divider, Stack, Typography } from '@mui/material';
+import { Box, Divider, Stack, Typography } from '@mui/material';
 import {
   distanceWorkoutDetails,
   type DistanceWorkoutResult,
@@ -20,7 +20,6 @@ function formatSendOff(totalSeconds: number): string {
 export default function DistanceWorkout({
   interval,
   workoutDetails,
-  savedSwim,
 }: DistanceWorkoutProps) {
   const warmUp = Number(workoutDetails?.warmUp ?? 0);
   const coolDown = Number(workoutDetails?.coolDown ?? 0);
@@ -44,98 +43,54 @@ export default function DistanceWorkout({
   const totalCalculatedYardage = warmUp + totalDistance + coolDown;
 
   return (
-    <Stack spacing={2.5} sx={{ p: 2.5 }}>
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 1,
-        }}
-      >
-        <Typography
-          variant="h6"
-          sx={{
-            fontWeight: 700,
-            color: !savedSwim ? '#7d34eb' : 'inherit',
-          }}
-        >
-          Distance Workout
-        </Typography>
-        <Chip
-          label={`Total: ${totalCalculatedYardage} yds`}
-          size="small"
-          sx={{
-            backgroundColor: '#ede2ff',
-            color: '#5b1eb8',
-            fontWeight: 600,
-          }}
-        />
+    <Stack spacing={2}>
+      <Box>
+        <Typography variant="h6">Distance Workout</Typography>
+        <Typography variant="body2">Total: {totalCalculatedYardage}</Typography>
       </Box>
 
       <Divider />
 
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.secondary' }}>
-          WARM UP
-        </Typography>
+        <Typography variant="subtitle2">WARM UP</Typography>
         <Typography variant="body1">
-          {warmUp} yds — Easy swim / drill / kick mix
+          {warmUp}
         </Typography>
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.secondary' }}>
-          MAIN SET ({totalDistance} yds)
-        </Typography>
+        <Typography variant="subtitle2">MAIN SET ({totalDistance} yds)</Typography>
 
         {mainSetDetails && !mainSetDetails.errorMessage ? (
           <>
             {rounds > 1 && (
-              <Typography variant="body1" sx={{ fontWeight: 600, mt: 0.5 }}>
+              <Typography variant="body1">
                 {rounds} {rounds === 1 ? 'Round' : 'Rounds'} of:
               </Typography>
             )}
 
-            <Stack
-              direction="row"
-              flexWrap="wrap"
-              useFlexGap
-              spacing={1}
-              sx={{ mt: 1, mb: 1 }}
-            >
-              {sets.map((set, idx) => (
-                <Chip
-                  key={`${set.distance}-${idx}`}
-                  label={`${set.reps > 1 ? `${set.reps} x ` : ''}${set.distance} @ ${formatSendOff(set.intervalTime)}`}
-                  variant="outlined"
-                  sx={{
-                    borderColor: '#7d34eb',
-                    color: '#3b1578',
-                    fontWeight: 600,
-                  }}
-                />
-              ))}
-            </Stack>
+            {sets.map((set, idx) => (
+              <Typography key={`${set.distance}-${idx}`} variant="body1">
+                {set.reps > 1 ? `${set.reps} x ` : ''}
+                {set.distance} @ {formatSendOff(set.intervalTime)}
+              </Typography>
+            ))}
 
-            <Typography variant="body2" color="text.secondary">
-              Hold steady aerobic pace on base {formatSendOff(interval)} / 100.
+            <Typography variant="body2">
+              Interval: {formatSendOff(interval)} / 100.
             </Typography>
           </>
         ) : (
-          <Typography variant="body1" color="error" sx={{ mt: 0.5 }}>
+          <Typography variant="body1" color="error">
             The math is not working, please adjust your yardage.
           </Typography>
         )}
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.secondary' }}>
-          COOL DOWN
-        </Typography>
+        <Typography variant="subtitle2">COOL DOWN</Typography>
         <Typography variant="body1">
-          {coolDown} yds — Easy swim choice
+          {coolDown} — Easy swim choice
         </Typography>
       </Box>
     </Stack>
