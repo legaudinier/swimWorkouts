@@ -4,10 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "server": "node server/index.js",
-    "start": "node server/index.js",
-    "build": "tsc -b && vite build",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "client": "vite",
+    "server": "node src/server/index.js",
+    "start": "node src/server/index.js",
+    "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },

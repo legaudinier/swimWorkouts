@@ -1,355 +1,318 @@
-import { useState, useEffect } from 'react'
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
-import FormControl from '@mui/material/FormControl';
-import Button from "@mui/material/Button";
+import { useState, useEffect } from 'react';
+import {
+  Box,
+  Button,
+  Container,
+  FormControl,
+  MenuItem,
+  Paper,
+  Select,
+  type SelectChangeEvent,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
 import DistanceWorkout from './workouts/distanceWorkout';
-import SprintWorkout from "./workouts/sprintWorkout";
+import SprintWorkout from './workouts/sprintWorkout';
 import ThresholdWorkout from './workouts/thresholdWorkout';
 import EasyWorkout from './workouts/easyWorkout';
 import SavedWorkout from './savedWorkouts';
-import { Box, Typography } from "@mui/material";
 import AnimatedPool from './animatedPool';
-import ExportToExcel from './exportToExcel'
-import { warmUpCoolDownCalculations } from './utilities'
+// import ExportToExcel from './exportToExcel';
+import { warmUpCoolDownCalculations } from './utilities';
+import { saveWorkout } from './api/workoutsApi';
+
+const BRAND_COLOR = '#7d34eb';
 
 function App() {
-  const [activeTab, setActiveTab] = useState('generate')
-  const [workoutType, setWorkoutType] = useState("distance");
-  const [yardage, setYardage] = useState(4000);
-  const [interval, setInterval] = useState<any>(90);
-  const [showWorkout, setShowWorkout] = useState(false)
-  const [workoutDetails, setWorkoutDetails] = useState({}) // CREATE TYPES HERE
-  const [generateText, setGenerateText] = useState('Generate')
-  const [regenerate, setRegenerate] = useState(false)
+  const [activeTab, setActiveTab] = useState<'generate' | 'workouts'>('generate');
+  const [workoutType, setWorkoutType] = useState('distance');
+  const [yardage, setYardage] = useState<number>(4000);
+  const [interval, setInterval] = useState<number>(90);
+  const [showWorkout, setShowWorkout] = useState(false);
+  const [workoutDetails, setWorkoutDetails] = useState<Record<string, any>>({});
+  const [generateText, setGenerateText] = useState('Generate');
+  const [regenerate, setRegenerate] = useState(false);
 
-  const addItem = async () => {
+  const handleSaveWorkout = async () => {
     try {
-      const res = await fetch('/api/addWorkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workoutType, yardage, interval, workoutDetails })
-      })
-      if (res.ok) {
-        console.log('this worked')
-      } else {
-        const data = await res.json()
-        alert(data.error || 'Failed to create tab')
-      }
+      await saveWorkout({ workoutType, yardage, interval, workoutDetails });
+      console.log('Workout saved');
     } catch (err) {
-      console.error('Failed to add:', err)
+      alert(err instanceof Error ? err.message : 'Failed to save workout');
     }
-  }
+  };
 
-  const workoutTypeChange = (event: any) => {
+  const workoutTypeChange = (event: SelectChangeEvent) => {
     setWorkoutType(event.target.value);
   };
 
-  const yardageChange = (event: any) => {
-    setYardage(event.target.valueAsNumber);
+  const yardageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const val = Number(event.target.value);
+    setYardage(Number.isNaN(val) ? 0 : val);
   };
 
-  const baseIntervalChange = (event: any) => {
-    setInterval(event.target.valueAsNumber)
+  const baseIntervalChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const val = Number(event.target.value);
+    setInterval(Number.isNaN(val) ? 0 : val);
   };
 
-  const decreaseYardage = () => {
-    setYardage(yardage - 50)
-  }
-
-  const increaseYardage = () => {
-    setYardage(yardage + 50)
-  }
-
-  const decreaseInterval = () => {
-    setInterval(interval - 1)
-  }
-
-  const increaseInterval = () => {
-    setInterval(interval + 1)
-  }
+  const decreaseYardage = () => setYardage((prev) => Math.max(0, prev - 50));
+  const increaseYardage = () => setYardage((prev) => prev + 50);
+  const decreaseInterval = () => setInterval((prev) => Math.max(1, prev - 1));
+  const increaseInterval = () => setInterval((prev) => prev + 1);
 
   const generate = () => {
-    // Re-generate with all the same info
-    setGenerateText('Re-Generate')
-    setRegenerate(!regenerate)
-    setShowWorkout(true)
-  }
+    setGenerateText('Re-Generate');
+    setRegenerate((prev) => !prev);
+    setShowWorkout(true);
+  };
 
   useEffect(() => {
-    setShowWorkout(false)
-    setGenerateText('Generate')
-    setRegenerate(!regenerate)
-  }, [workoutType, yardage, interval])
+    setShowWorkout(false);
+    setGenerateText('Generate');
+    setRegenerate((prev) => !prev);
+  }, [workoutType, yardage, interval]);
 
   useEffect(() => {
-    let percentage
-
-    if (workoutType === 'distance' || workoutType === 'easy') {
-      percentage = .35
-    }
-    else {
-      percentage = .5
-    }
-    setWorkoutDetails(warmUpCoolDownCalculations(yardage, percentage, workoutType, interval))
-
-  }, [workoutType, yardage, regenerate])
+    const percentage = workoutType === 'distance' || workoutType === 'easy' ? 0.35 : 0.5;
+    setWorkoutDetails(warmUpCoolDownCalculations(yardage, percentage, workoutType, interval));
+  }, [workoutType, yardage, interval, regenerate]);
 
   return (
-    <Box sx={{
-      '& .MuiOutlinedInput-root': {
-        marginBottom: '10px'
-      },
+    <Container maxWidth="md" sx={{ py: { xs: 2, sm: 4 } }}>
+      <Paper
+        elevation={2}
+        sx={{
+          border: `1px solid ${BRAND_COLOR}`,
+          borderRadius: 3,
+          overflow: 'hidden',
+        }}
+      >
+        <Box
+          sx={{
+            backgroundColor: BRAND_COLOR,
+            color: 'white',
+            px: { xs: 2, sm: 3 },
+            py: 2,
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            justifyContent: 'space-between',
+            alignItems: { xs: 'stretch', sm: 'center' },
+            gap: 1.5,
+          }}
+        >
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 600, textAlign: { xs: 'center', sm: 'left' } }}
+          >
+            Swim Workout Generator
+          </Typography>
+          <Button
+            variant="contained"
+            disableElevation
+            sx={{
+              backgroundColor: 'white',
+              color: BRAND_COLOR,
+              fontWeight: 600,
+              fontSize: '0.8rem',
+              '&:hover': { backgroundColor: '#f3ebff' },
+            }}
+            onClick={() => setActiveTab(activeTab === 'generate' ? 'workouts' : 'generate')}
+          >
+            {activeTab === 'generate' ? 'Saved Workouts' : 'Generate Workout'}
+          </Button>
+        </Box>
 
-      '& .MuiFormGroup-root': {
-        flexDirection: 'row',
-        marginBottom: '20px'
-      }
-    }}>
-      {activeTab === 'generate' ? (
-        <Box>
-          <Box sx={{
-            textAlign: 'center',
-            marginTop: '20px',
-            marginBottom: '20px'
-          }}>
-          </Box>
-          <Box>
-            <Box sx={{
-              marginLeft: '40px',
-              marginRight: '40px',
-              paddingBottom: '20px',
-              borderTop: '1px solid #7d34eb',
-              borderLeft: '1px solid #7d34eb',
-              borderRight: '1px solid #7d34eb',
-              borderBottom: '1px solid #7d34eb',
-              borderRadius: '10px',
-            }}>
-              <Box sx={{
-                textAlign: 'center',
-                backgroundColor: '#7d34eb',
-                color: 'white',
-                borderRadius: '10px 10px 0 0',
-                paddingTop: '10px',
-                paddingBottom: '10px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                paddingLeft: '10px',
-                paddingRight: '10px'
-              }}>
-                <Typography>Swim Workout Generator</Typography>
-                <Button variant="outlined"
-                  sx={{
-                    backgroundColor: 'white',
-                    color: '#7d34eb',
-                    width: '200px',
-                    fontSize: '12px'
-                  }}
-                  onClick={() => setActiveTab('workouts')}>
-                  Saved Workouts</Button>
+        {activeTab === 'generate' ? (
+          <Stack spacing={3} sx={{ p: { xs: 2, sm: 3 } }}>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+                gap: 2.5,
+                alignItems: 'end',
+              }}
+            >
+              <FormControl fullWidth size="small">
+                <Typography
+                  variant="caption"
+                  sx={{ mb: 0.5, fontWeight: 600, color: 'text.secondary' }}
+                >
+                  Workout Type
+                </Typography>
+                <Select
+                  id="workoutType-select"
+                  value={workoutType}
+                  onChange={workoutTypeChange}
+                >
+                  <MenuItem value="distance">Distance</MenuItem>
+                  <MenuItem value="sprint">Sprint</MenuItem>
+                  <MenuItem value="threshold">Threshold / Pace</MenuItem>
+                  <MenuItem value="easy">Easy</MenuItem>
+                </Select>
+              </FormControl>
+
+              <Box>
+                <Typography
+                  variant="caption"
+                  sx={{ display: 'block', mb: 0.5, fontWeight: 600, color: 'text.secondary' }}
+                >
+                  Yardage
+                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 1 }}>
+                  <Button
+                    variant="outlined"
+                    onClick={decreaseYardage}
+                    aria-label="Decrease yardage"
+                    sx={{ minWidth: 44, color: BRAND_COLOR, borderColor: BRAND_COLOR }}
+                  >
+                    -
+                  </Button>
+                  <TextField
+                    size="small"
+                    type="number"
+                    id="yardageInput"
+                    value={yardage}
+                    onChange={yardageChange}
+                    inputProps={{ inputMode: 'numeric', style: { textAlign: 'center' } }}
+                    fullWidth
+                  />
+                  <Button
+                    variant="outlined"
+                    onClick={increaseYardage}
+                    aria-label="Increase yardage"
+                    sx={{ minWidth: 44, color: BRAND_COLOR, borderColor: BRAND_COLOR }}
+                  >
+                    +
+                  </Button>
+                </Box>
               </Box>
-              <Box sx={{
+
+              <Box>
+                <Typography
+                  variant="caption"
+                  sx={{ display: 'block', mb: 0.5, fontWeight: 600, color: 'text.secondary' }}
+                >
+                  Interval (seconds) / 100
+                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 1 }}>
+                  <Button
+                    variant="outlined"
+                    onClick={decreaseInterval}
+                    aria-label="Decrease interval"
+                    sx={{ minWidth: 44, color: BRAND_COLOR, borderColor: BRAND_COLOR }}
+                  >
+                    -
+                  </Button>
+                  <TextField
+                    size="small"
+                    type="number"
+                    id="intervalInput"
+                    value={interval}
+                    onChange={baseIntervalChange}
+                    inputProps={{ inputMode: 'numeric', style: { textAlign: 'center' } }}
+                    fullWidth
+                  />
+                  <Button
+                    variant="outlined"
+                    onClick={increaseInterval}
+                    aria-label="Increase interval"
+                    sx={{ minWidth: 44, color: BRAND_COLOR, borderColor: BRAND_COLOR }}
+                  >
+                    +
+                  </Button>
+                </Box>
+              </Box>
+            </Box>
+
+            <Button
+              variant="contained"
+              size="large"
+              disableElevation
+              onClick={generate}
+              sx={{
+                backgroundColor: BRAND_COLOR,
+                fontWeight: 600,
+                py: 1.25,
+                '&:hover': { backgroundColor: '#6724cc' },
+              }}
+            >
+              {generateText}
+            </Button>
+
+            <Box
+              sx={{
+                border: `1px solid ${BRAND_COLOR}`,
+                borderRadius: 2,
+                p: { xs: 2, sm: 3 },
+                minHeight: 220,
+                backgroundColor: '#faf8ff',
                 display: 'flex',
                 flexDirection: 'column',
-                paddingTop: '20px',
-              }}>
-                <Box sx={{ flexShrink: 1 }}>
-                  <FormControl sx={{ minWidth: '100%' }}>
-                    <Typography variant="caption">Workout Type </Typography>
-                    <Select
-                      labelId="workoutType"
-                      id="workoutType-select"
-                      value={workoutType}
-                      label="Type of Workout"
-                      onChange={workoutTypeChange}
-                      variant='outlined'
-                    >
-                      <MenuItem value="distance">Distance</MenuItem>
-                      <MenuItem value="sprint">Sprint</MenuItem>
-                      <MenuItem value="threshold">Threshold/Pace</MenuItem>
-                      <MenuItem value="easy">Easy</MenuItem>
-                    </Select>
-                  </FormControl>
-                </Box>
-                <Typography variant="caption">Yardage</Typography>
-                <Box sx={{ display: 'flex', marginBottom: '10px' }}>
-                  <Button variant="outlined"
-                    sx={{
-                      color: '#7d34eb',
-                      width: '100%'
-                    }}
-                    onClick={() => decreaseYardage()}>-</Button>
-                  <Box sx={{
-                    '& #yardageInput': {
-                      borderRadius: '4px',
-                      height: '50px',
-                      border: '.5px solid rgba(0, 0, 0, 0.23)',
-                      fontSize: 'inherit',
-                      textAlign: 'center',
-                      width: '150px'
-                    },
-                  }}>
-                    <input
-                      type="number"
-                      id='yardageInput'
-                      className="number-input__field"
-                      value={yardage}
-                      onChange={yardageChange}
-                      inputMode="numeric"
-                    />
-                  </Box>
-                  <Button variant="outlined"
-                    sx={{
-                      color: '#7d34eb',
-                      width: '100%'
-                    }}
-                    onClick={() => increaseYardage()}>+</Button>
-                </Box>
-                <Box>
-                  <Typography variant="caption">Interval (seconds) / 100</Typography>
-                  <Box sx={{ display: 'flex', marginBottom: '10px' }}>
-                    <Button variant="outlined"
-                      sx={{
-                        color: '#7d34eb',
-                        width: '100%'
-                      }}
-                      onClick={() => decreaseInterval()}>-</Button>
-                    <Box sx={{
-                      '& #intervalInput': {
-                        borderRadius: '4px',
-                        height: '50px',
-                        border: '.5px solid rgba(0, 0, 0, 0.23)',
-                        fontSize: 'inherit',
-                        textAlign: 'center',
-                        width: '150px'
-                      },
-                    }}>
-                      <input
-                        type="number"
-                        id='intervalInput'
-                        value={interval}
-                        onChange={baseIntervalChange}
-                        inputMode="numeric"
-                      />
-                    </Box>
-                    <Button variant="outlined"
-                      sx={{
-                        color: '#7d34eb',
-                        width: '100%'
-                      }}
-                      onClick={() => increaseInterval()}>+</Button>
-                  </Box>
-                </Box>
-              </Box>
+                justifyContent: showWorkout ? 'flex-start' : 'center',
+              }}
+            >
+              {!showWorkout ? (
+                <Typography variant="body2" color="text.secondary" align="center">
+                  Select your workout type, yardage, and base interval, then click{' '}
+                  <strong>Generate</strong>.
+                </Typography>
+              ) : workoutType === 'distance' ? (
+                <DistanceWorkout interval={interval} workoutDetails={workoutDetails} />
+              ) : workoutType === 'easy' ? (
+                <EasyWorkout workoutDetails={workoutDetails} />
+              ) : workoutType === 'sprint' ? (
+                <SprintWorkout interval={interval} workoutDetails={workoutDetails} />
+              ) : (
+                workoutType === 'threshold' && (
+                  <ThresholdWorkout
+                    yardage={yardage}
+                    interval={interval}
+                    workoutDetails={workoutDetails}
+                  />
+                )
+              )}
             </Box>
-            <Box sx={{
-              marginLeft: '40px',
-              marginRight: '40px',
-              marginTop: '20px'
-            }}>
-              <Button variant="outlined"
-                sx={{
-                  color: '#7d34eb',
-                  width: '100%'
-                }}
-                onClick={() => generate()}>{generateText}</Button>
-            </Box>
-            <Box sx={{
-              marginLeft: '40px',
-              marginRight: '40px',
-              marginTop: '20px',
-              border: '1px solid #7d34eb',
-              borderRadius: '10px',
-              minHeight: '200px'
-            }}>
-              <div>
-                {!showWorkout ? <></> :
-                  workoutType === 'distance' ? (
-                    <DistanceWorkout
-                      interval={interval}
-                      workoutDetails={workoutDetails}
-                    />) :
-                    workoutType === 'easy' ? (
-                      <EasyWorkout
-                        workoutDetails={workoutDetails}
-                      />) :
-                      workoutType === 'sprint' ?
-                        (<SprintWorkout
-                          interval={interval}
-                          workoutDetails={workoutDetails}
-                        />) : workoutType === 'threshold'
-                        && (<ThresholdWorkout
-                          yardage={yardage}
-                          interval={interval}
-                          workoutDetails={workoutDetails}
-                        />)
-                }
-              </div>
-            </Box>
-          </Box>
-          <Box sx={{ display: 'flex', marginLeft: '40px', marginRight: '40px', marginTop: '20px' }}>
-            <ExportToExcel workoutType={workoutType} interval={interval} workoutDetails={workoutDetails} disableButton={showWorkout} />
-            <Button variant="outlined"
-              sx={{ width: '100%', color: '#7d34eb' }}
-              onClick={addItem}
-            >Save Workout</Button>
-          </Box>
-        </Box>) : (
-        <Box>
-          <Box sx={{
-            textAlign: 'center',
-            marginTop: '20px',
-            marginBottom: '20px'
-          }}>
-          </Box>
-          <Box>
-            <Box sx={{
-              marginLeft: '40px',
-              marginRight: '40px',
-              paddingBottom: '20px',
-              borderTop: '1px solid #7d34eb',
-              borderLeft: '1px solid #7d34eb',
-              borderRight: '1px solid #7d34eb',
-              borderBottom: '1px solid #7d34eb',
-              borderRadius: '10px',
-              height: '600px'
-            }}>
-              <Box sx={{
-                textAlign: 'center',
-                backgroundColor: '#7d34eb',
-                color: 'white',
-                borderRadius: '10px 10px 0 0',
-                paddingTop: '10px',
-                paddingBottom: '10px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                paddingLeft: '10px',
-                paddingRight: '10px'
-              }}>
-                <Typography>Swim Workout Generator</Typography>
-                <Button variant="outlined"
-                  sx={{
-                    backgroundColor: 'white',
-                    color: '#7d34eb',
-                    width: '200px',
-                    fontSize: '12px'
-                  }}
-                  onClick={() => setActiveTab('generate')}>
-                  Generate Workout</Button>
-              </Box>
-              {/* Saved workouts */}
-              <SavedWorkout />
-            </Box>
-          </Box>
-        </Box>)}
 
-      <Box sx={{ marginTop: '20px' }}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={2}
+              sx={{ '& > *': { flex: 1 } }}
+            >
+              {/* <ExportToExcel
+                workoutType={workoutType}
+                interval={interval}
+                workoutDetails={workoutDetails}
+                disableButton={showWorkout}
+              /> */}
+              <Button
+                variant="outlined"
+                onClick={handleSaveWorkout}
+                disabled={!showWorkout}
+                sx={{
+                  color: BRAND_COLOR,
+                  borderColor: BRAND_COLOR,
+                  fontWeight: 600,
+                  '&:hover': { borderColor: '#6724cc', backgroundColor: '#f3ebff' },
+                }}
+              >
+                Save Workout
+              </Button>
+            </Stack>
+          </Stack>
+        ) : (
+          <Box sx={{ p: { xs: 2, sm: 3 }, minHeight: 500 }}>
+            <SavedWorkout />
+          </Box>
+        )}
+      </Paper>
+
+      <Box sx={{ mt: 3 }}>
         <AnimatedPool />
       </Box>
-    </Box>
+    </Container>
   );
 }
 
-export default App
+export default App;

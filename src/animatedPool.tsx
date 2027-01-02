@@ -157,51 +157,51 @@ const AnimatedPool = () => {
           animationDuration: '300s',
           animationIterationCount: 'infinite','@keyframes myAnimationFloat': {
             "0%": {
-              backgroundColor: 'transparent; left:4%; top:0px',
+              backgroundColor: 'transparent; left:4%; top: -45px',
               transform: 'rotate(15deg)'
             },
             "10%": {
-              backgroundColor: 'transparent; left:25%; top:-5px',
+              backgroundColor: 'transparent; left:25%; top:-50px',
               transform: 'rotate(-10deg)'
             },
             "20%": {
-              backgroundColor: 'transparent; left:50%; top:-7px',
+              backgroundColor: 'transparent; left:50%; top:-45px',
               transform: 'rotate(19deg)'
             },
             "30%": {
-              backgroundColor: 'transparent; left:60%; top:-3px',
+              backgroundColor: 'transparent; left:60%; top:-50px',
               transform: 'rotate(-5deg)'
             },
             "40%": {
-              backgroundColor: 'transparent; left:70%; top:0px',
+              backgroundColor: 'transparent; left:70%; top:-45px',
               transform: 'rotate(12deg)'
 
             },
             "50%": {
-              backgroundColor: 'transparent; left: 94%; top:-3px',
+              backgroundColor: 'transparent; left: 94%; top:-50px',
               transform: 'rotate(-12deg)'
             },
             "51%": {
               transform: 'scaleX(-1)'
             },
             "60%": {
-              backgroundColor: 'transparent; left:80%; top:0px',
+              backgroundColor: 'transparent; left:80%; top:-45px',
               transform: 'scaleX(-1) rotate(15deg)',
             },
             "70%": {
-              backgroundColor: 'transparent; left:60%; top:-5px',
+              backgroundColor: 'transparent; left:60%; top:-50px',
               transform: 'scaleX(-1) rotate(-15deg)'
             },
             "80%": {
-              backgroundColor: 'transparent; left:50%; top:1px',
+              backgroundColor: 'transparent; left:50%; top:-43px',
               transform: ' scaleX(-1) rotate(10deg)'
             },
             "90%": {
-              backgroundColor: 'transparent; left:25%; top:-5px',
+              backgroundColor: 'transparent; left:25%; top:-50px',
               transform: ' scaleX(-1) rotate(-22deg)'
             },
             "100%": {
-              backgroundColor: 'transparent; left:4%; top:4px',
+              backgroundColor: 'transparent; left:4%; top:-40px',
               transform: 'scaleX(-1)'
             }
           }
