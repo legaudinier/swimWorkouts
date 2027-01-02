@@ -82,7 +82,7 @@ function App() {
   return (
     <Container maxWidth="md" sx={{ py: { xs: 2, sm: 4 } }}>
       <Paper
-        elevation={2}
+        elevation={0}
         sx={{
           border: `1px solid ${BRAND_COLOR}`,
           borderRadius: 3,
@@ -104,7 +104,7 @@ function App() {
         >
           <Typography
             variant="h6"
-            sx={{ fontWeight: 600, textAlign: { xs: 'center', sm: 'left' } }}
+            sx={{textAlign: { xs: 'center', sm: 'left' } }}
           >
             Swim Workout Generator
           </Typography>
@@ -114,7 +114,6 @@ function App() {
             sx={{
               backgroundColor: 'white',
               color: BRAND_COLOR,
-              fontWeight: 600,
               fontSize: '0.8rem',
               '&:hover': { backgroundColor: '#f3ebff' },
             }}
@@ -137,7 +136,7 @@ function App() {
               <FormControl fullWidth size="small">
                 <Typography
                   variant="caption"
-                  sx={{ mb: 0.5, fontWeight: 600, color: 'text.secondary' }}
+                  sx={{ mb: 0.5, color: 'text.secondary' }}
                 >
                   Workout Type
                 </Typography>
@@ -156,7 +155,7 @@ function App() {
               <Box>
                 <Typography
                   variant="caption"
-                  sx={{ display: 'block', mb: 0.5, fontWeight: 600, color: 'text.secondary' }}
+                  sx={{ display: 'block', mb: 0.5, color: 'text.secondary' }}
                 >
                   Yardage
                 </Typography>
@@ -192,7 +191,7 @@ function App() {
               <Box>
                 <Typography
                   variant="caption"
-                  sx={{ display: 'block', mb: 0.5, fontWeight: 600, color: 'text.secondary' }}
+                  sx={{ display: 'block', mb: 0.5, color: 'text.secondary' }}
                 >
                   Interval (seconds) / 100
                 </Typography>
@@ -233,7 +232,6 @@ function App() {
               onClick={generate}
               sx={{
                 backgroundColor: BRAND_COLOR,
-                fontWeight: 600,
                 py: 1.25,
                 '&:hover': { backgroundColor: '#6724cc' },
               }}
@@ -293,7 +291,6 @@ function App() {
                 sx={{
                   color: BRAND_COLOR,
                   borderColor: BRAND_COLOR,
-                  fontWeight: 600,
                   '&:hover': { borderColor: '#6724cc', backgroundColor: '#f3ebff' },
                 }}
               >

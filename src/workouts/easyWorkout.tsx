@@ -17,8 +17,7 @@ const EasyWorkout = ({
                 <Typography sx={{
                     marginBottom: '20px',
                     textAlign: 'center',
-                    backgroundColor: '#7d34eb',
-                    color: 'white',
+                    color: '#7d34eb',
                     borderRadius: '10px 10px 0 0',
                     paddingTop: '10px',
                     paddingBottom: '10px',
